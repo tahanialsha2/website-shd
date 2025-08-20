@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Heart Sky Fireworks</title>
+<style>
+  body {
+    margin: 0;
+    background: rgb(150, 5, 5); /* deep background */
+    overflow: hidden;
+  }
+  #name {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 5rem;
+    z-index: 2;
+    white-space: nowrap;
+    animation: glow 1.5s infinite alternate;
+    color: white;
+    text-align: center;
+  }
+  @keyframes glow {
+    0% { text-shadow: 0 0 5px #fff, 0 0 10px rgb(231, 30, 30), 0 0 20px rgb(225, 138, 153); filter: brightness(1); }
+    100% { text-shadow: 0 0 15px #fff, 0 0 30px rgb(206, 36, 36), 0 0 50px rgb(241, 195, 203); filter: brightness(1.5); }
+  }
+  #test-btn {
+    position: absolute;
+    top: calc(50% + 80px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    font-size: 1rem;
+    padding: 0.6em 1.2em;
+    background: rgb(150, 5, 5);
+    border: none;
+    border-radius: 12px;
+    color: #000000ff;
+    cursor: pointer;
+    box-shadow: 0 2px 8px #5558;
+    font-weight: bold;
+    transition: background 0.3s, color 0.3s;
+  }
+  #test-btn:active {
+    background: rgb(150, 5, 5);
+    color: #222;
+  }
+</style>
+</head>
+<body>
+<!-- 🎵 Hidden Background Music -->
+<audio id="bgMusic" autoplay loop hidden>
+    <source src="enti.mp3" type="audio/mpeg">
+</audio>
+
+<div id="name">SHD</div>
+<button id="test-btn">Press</button>
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// ❤️ Background sparkles (hearts twinkling like stars)
+let sparkles = [];
+let fireworks = [];
+let fireEmoji = "🍯🔥😏❣️😭"; // explosion shape (can change)
+
+// Create background sparkles
+function createSparkles() {
+  for (let i = 0; i < 1000; i++) {
+    sparkles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: 1 + Math.random() * 2,
+      alpha: Math.random(),
+      twinkleSpeed: 0.01 + Math.random() * 0.02
+    });
+  }
+}
+
+// Draw twinkling hearts
+function drawSparkles() {
+  for (let s of sparkles) {
+    ctx.save();
+    ctx.globalAlpha = s.alpha;
+    ctx.fillStyle = "lightgray";
+    ctx.shadowColor = "white";
+    ctx.shadowBlur = 8;
+
+    // Draw heart shape
+    ctx.beginPath();
+    const x = s.x, y = s.y, size = s.size * 1.5;
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x - size, y - size, x - size * 1.5, y + size / 2, x, y + size);
+    ctx.bezierCurveTo(x + size * 1.5, y + size / 2, x + size, y - size, x, y);
+    ctx.fill();
+    
+    ctx.restore();
+
+    // Twinkle effect
+    s.alpha += s.twinkleSpeed * (Math.random() > 0.5 ? 1 : -1);
+    if (s.alpha < 0.1) s.alpha = 0.1;
+    if (s.alpha > 1) s.alpha = 1;
+  }
+}
+
+// Fireworks explosion
+function createFirework(x, y) {
+  for (let i = 0; i < 40; i++) {
+    fireworks.push({
+      x: x,
+      y: y,
+      vx: Math.cos(i * (Math.PI * 2 / 40)) * (Math.random() * 3 + 2),
+      vy: Math.sin(i * (Math.PI * 2 / 40)) * (Math.random() * 3 + 2),
+      alpha: 1,
+      size: 30
+    });
+  }
+}
+
+// Draw fireworks
+function drawFireworks() {
+  for (let i = fireworks.length - 1; i >= 0; i--) {
+    let f = fireworks[i];
+    ctx.globalAlpha = f.alpha;
+    ctx.font = f.size + "px serif";
+    ctx.shadowColor = "white";
+    ctx.shadowBlur = 15;
+    ctx.fillText(fireEmoji, f.x, f.y);
+    f.x += f.vx;
+    f.y += f.vy;
+    f.alpha -= 0.02;
+    f.size -= 0.2;
+    if (f.alpha <= 0) fireworks.splice(i, 1);
+  }
+}
+
+// Animation loop
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawSparkles();
+  drawFireworks();
+  requestAnimationFrame(animate);
+}
+
+// Fireworks on click
+canvas.addEventListener("click", (e) => {
+  createFirework(e.clientX, e.clientY);
+});
+
+// Auto fireworks every 2.5 sec
+setInterval(() => {
+  if (fireworks.length === 0) {
+    const nameElement = document.getElementById("name");
+    const rect = nameElement.getBoundingClientRect();
+    createFirework(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  }
+}, 2500);
+
+// Handle resize
+window.addEventListener("resize", () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  sparkles = [];
+  createSparkles();
+});
+
+// 🎵 Unlock music on first interaction
+const bg = document.getElementById('bgMusic');
+window.addEventListener('pointerdown', () => {
+  if (bg && bg.paused) {
+    bg.play().catch(()=>{});
+  }
+}, { once: true });
+
+// 🎵 Test Play Music button (most reliable for iPhone Safari)
+document.getElementById("test-btn").addEventListener("click", function() {
+  if (bg && bg.paused) {
+    bg.play().catch(()=>{});
+  }
+});
+
+createSparkles();
+animate();
+</script>
+</body>
+</html>
